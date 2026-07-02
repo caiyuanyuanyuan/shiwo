@@ -2,453 +2,366 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>我是小锹-福来倾情提供</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>福来呀</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background-color: #FF00FA;
-    font-family: "Microsoft YaHei", sans-serif;
-    overflow: hidden;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
+/* 核心布局 */
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#ded2fa;font-family:"PingFang SC","Microsoft YaHei",sans-serif;user-select:none}
+body{display:flex;flex-direction:column}
 
-  /* 上部60%区域 */
-  .top-section {
-    height: 60vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-  }
-  .content-box {
-    width: 95%;
-    height: 80%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: relative;
-  }
+/* 舞台宽度设定：蝴蝶占 80% */
+#top{height:52%;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden}
+#butterfly-stage{position:relative;width:86vw;height:45vh;max-width:450px;max-height:420px;transform-origin:center center;animation:float 4s ease-in-out infinite}
 
-  /* 双截棍 - 放大拉长，留出链条空间 */
-  .nunchaku {
-    width: 120px;
-    height: 320px;
-    position: relative;
-  }
-  .stick {
-    width: 16px;
-    height: 110px;
-    background: 
-      radial-gradient(circle, #333 2px, transparent 2px) 0 0 / 8px 8px,
-      linear-gradient(#222, #111);
-    border-radius: 8px;
-    position: absolute;
-    left: 52px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.5);
-  }
-  .stick.top { top: 0; transform: rotate(-15deg); transform-origin: bottom center; }
-  .stick.bottom { bottom: 0; transform: rotate(15deg); transform-origin: top center; }
-  /* 加粗高亮链条 */
-  .chain {
-    position: absolute;
-    top: 110px;
-    left: 56px;
-    width: 8px;
-    height: 100px;
-    background: 
-      radial-gradient(circle, #ddd 3px, transparent 3px) 0 0 / 8px 8px,
-      linear-gradient(#aaa, #666);
-    border-radius: 4px;
-  }
+#mid{height:26%;display:flex;align-items:center;justify-content:center;position:relative;z-index:10;padding:0 20px;box-sizing:border-box}
+#bot{height:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:10;padding-bottom:10px;box-sizing:border-box}
 
-  /* 可爱铲子 */
-  .shovel {
-    width: 140px;
-    height: 280px;
-    position: relative;
-  }
-  .shovel-handle {
-    width: 14px;
-    height: 140px;
-    background: 
-      radial-gradient(circle, #8B4513 2px, transparent 2px) 0 0 / 7px 7px,
-      linear-gradient(#A0522D, #8B4513);
-    border-radius: 7px;
-    position: absolute;
-    top: 0;
-    left: 63px;
-  }
-  .shovel-head {
-    width: 100px;
-    height: 80px;
-    background: 
-      radial-gradient(circle, #C0C0C0 2px, transparent 2px) 0 0 / 8px 8px,
-      linear-gradient(#E8E8E8, #A8A8A8);
-    border-radius: 0 0 50px 50px;
-    position: absolute;
-    bottom: 40px;
-    left: 20px;
-    border: 3px solid #888;
-  }
-  /* 可爱腮红 */
-  .shovel-head::before,
-  .shovel-head::after {
-    content: "";
-    position: absolute;
-    width: 18px;
-    height: 10px;
-    background: #FFB6C1;
-    border-radius: 50%;
-    top: 25px;
-    opacity: 0.7;
-  }
-  .shovel-head::before { left: 15px; }
-  .shovel-head::after { right: 15px; }
-  /* 可爱眼睛 */
-  .shovel-eyes {
-    position: absolute;
-    top: 10px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: 20px;
-  }
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(0.3deg)}}
 
-  /* 中间旋转文字 */
-  .circle-text-wrap {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 260px;
-    height: 260px;
-  }
-  .center-emoji {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 80px;
-    z-index: 2;
-    animation: bounce 1.5s ease-in-out infinite;
-  }
-  @keyframes bounce {
-    0%, 100% { transform: translate(-50%, -50%) scale(1); }
-    50% { transform: translate(-50%, -50%) scale(1.15); }
-  }
+/* 动态点阵翅膀容器 - 50% 完美对称 */
+.wing-container{position:absolute;top:50%;width:50%;height:100%;transform-origin:100% 50%;transform:translateY(-50%)}
+#left-wing{right:50%;animation:flap-left 1.2s ease-in-out infinite}
+#right-wing{left:50%;transform-origin:0% 50%;animation:flap-right 1.2s ease-in-out infinite}
 
-  .rotate-ring {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    animation: spin 4s linear infinite;
-  }
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .rotate-text {
-    position: absolute;
-    font-size: 42px;
-    font-weight: bold;
-    left: 50%;
-    top: 50%;
-    transform-origin: center center;
-  }
-  .text-1 { color: #FFD700; transform: translate(-50%, -130px); }
-  .text-2 { color: #FFD700; transform: translate(90px, -50%); }
-  .text-3 { color: #FF0000; transform: translate(-50%, 90px); }
-  .text-4 { color: #FF0000; transform: translate(-130px, -50%); }
+/* 极致细密钻石粒子 */
+.p{position:absolute;border-radius:50%;animation:sparkle 1.2s infinite alternate ease-in-out;opacity:0}
 
-  /* 中部20%区域 */
-  .middle-section {
-    height: 20vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-  }
-  .fan-text {
-    font-size: 32px;
-    font-weight: bold;
-    text-align: center;
-    animation: pulseColor 2s ease-in-out infinite;
-  }
-  .fan-code {
-    font-size: 26px;
-    font-family: "Courier New", monospace;
-    animation: pulseColor 2s ease-in-out infinite reverse;
-    letter-spacing: 3px;
-  }
-  @keyframes pulseColor {
-    0% { color: #FFFF00; transform: scale(1); }
-    25% { color: #00FFFF; transform: scale(1.15); }
-    50% { color: #00FF00; transform: scale(1); }
-    75% { color: #FF00FF; transform: scale(1.15); }
-    100% { color: #FFFF00; transform: scale(1); }
-  }
+@keyframes flap-left{0%,100%{transform:translateY(-50%) rotateY(0deg)}50%{transform:translateY(-50%) rotateY(45deg)}}
+@keyframes flap-right{0%,100%{transform:translateY(-50%) rotateY(0deg)}50%{transform:translateY(-50%) rotateY(45deg)}}
+@keyframes sparkle{0%{opacity:0.3;transform:scale(0.75)}100%{opacity:1;transform:scale(1.35);filter:drop-shadow(0 0 4px var(--glow,#fff))}}
 
-  /* 底部20%区域 */
-  .bottom-section {
-    height: 20vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-  }
-  .question {
-    font-size: 36px;
-    font-weight: bold;
-    color: #fff;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-  }
-  .btn-group {
-    display: flex;
-    gap: 60px;
-  }
-  .btn {
-    padding: 12px 30px;
-    font-size: 24px;
-    border: none;
-    border-radius: 30px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s;
-    background: #fff;
-    color: #FF00FA;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-  }
-  .btn:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-  }
+/* 蝴蝶外部转动的字（放大字体，手机端适配） */
+.char{position:absolute;font-size:40px;font-weight:900;transform:translate(-50%,-50%);z-index:4;pointer-events:none;transition:font-size 0.2s}
+@media(max-width:380px){.char{font-size:34px}}
 
-  /* 谢谢你弹窗效果 */
-  .thank-you {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    font-size: 80px;
-    font-weight: bold;
-    color: #fff;
-    text-shadow: 
-      0 0 10px #FFD700,
-      0 0 20px #FFD700,
-      0 0 30px #FF69B4;
-    z-index: 100;
-    pointer-events: none;
-    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  }
-  .thank-you.show {
-    transform: translate(-50%, -50%) scale(1);
-    animation: wiggle 1s ease-in-out infinite 0.5s;
-  }
-  @keyframes wiggle {
-    0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); }
-    50% { transform: translate(-50%, -50%) rotate(5deg) scale(1.05); }
-  }
+/* 中间文本（大小锁定） */
+#text{font-size:4.2vw;text-align:center;line-height:1.7;letter-spacing:0.5px;font-weight:900;background:linear-gradient(45deg,#d91a7e,#b31aff,#0099ff,#ff6600);background-size:300% 300%;-webkit-background-clip:text;color:transparent;animation:textFlow 4s ease infinite;text-shadow:0 2px 8px rgba(255,255,255,0.6)}
+@media(min-width:500px){#text{font-size:19px}}
+@keyframes textFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 
-  /* ========== 手机适配媒体查询 ========== */
-  @media screen and (max-width: 768px) {
-    /* 双截棍同步加高，链条完整露出 */
-    .nunchaku {
-      width: 70px;
-      height: 190px;
-    }
-    .stick {
-      width: 12px;
-      height: 65px;
-      left: 29px;
-    }
-    .chain {
-      top: 65px;
-      left: 31px;
-      width: 6px;
-      height: 60px;
-      background: radial-gradient(circle, #ddd 2px, transparent 2px) 0 0 / 6px 6px, linear-gradient(#aaa, #666);
-    }
+/* 底部按钮（缩小按钮字体，小于环绕字） */
+.btn-wrap{display:flex;align-items:center;justify-content:center;gap:24px;height:70px;margin-top:5px}
+.btn{padding:12px 30px;border-radius:50px;border:none;font-weight:bold;cursor:pointer;box-shadow:0 6px 20px rgba(120,50,200,0.12);transition:transform 0.1s ease;white-space:nowrap}
+#like{font-size:17px;background:linear-gradient(135deg,#ff3385,#ff75a0);color:white;z-index:100}
+#no{font-size:17px;background:#fff;color:#7b6699;border:2px solid #c9bcf0;transition:all 0.1s ease}
+@media(max-width:380px){
+  .btn{padding:10px 26px}
+  #like,#no{font-size:16px}
+}
 
-    .shovel {
-      width: 80px;
-      height: 160px;
-    }
-    .shovel-handle {
-      width: 10px;
-      height: 80px;
-      left: 35px;
-    }
-    .shovel-head {
-      width: 60px;
-      height: 48px;
-      left: 12px;
-      bottom: 24px;
-    }
-    .shovel-head::before, .shovel-head::after {
-      width: 10px;
-      height: 6px;
-      top: 14px;
-    }
-    .shovel-eyes {
-      font-size: 14px;
-      top: 6px;
-    }
+/* 提示弹窗 优化：opacity+transform GPU加速，不切换display */
+#tip-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.2s ease;
+}
+#tip-modal.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.tip-content{
+  padding:30px 50px;
+  background:#fff;
+  border-radius:20px;
+  font-size:22px;
+  font-weight:bold;
+  color:#ff3385;
+  box-shadow:0 10px 30px rgba(255,51,133,0.3);
+  transform:scale(0.8);
+  transition:transform 0.2s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+#tip-modal.show .tip-content{
+  transform:scale(1);
+}
 
-    /* 中间旋转圆环缩小 */
-    .circle-text-wrap {
-      width: 160px;
-      height: 160px;
-    }
-    .center-emoji {
-      font-size: 48px;
-    }
-    .rotate-text {
-      font-size: 26px;
-    }
-    .text-1 { transform: translate(-50%, -80px); }
-    .text-2 { transform: translate(55px, -50%); }
-    .text-3 { transform: translate(-50%, 55px); }
-    .text-4 { transform: translate(-80px, -50%); }
+/* 谢谢弹层 同优化方案 */
+#thanks{
+  position:fixed;
+  inset:0;
+  background:rgba(222,210,250,0.97);
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+  padding:20px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.3s ease;
+}
+#thanks.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.thanks-card{
+  text-align:center;
+  padding:40px 30px;
+  background:#fff;
+  border-radius:30px;
+  box-shadow:0 20px 50px rgba(255,51,133,0.2);
+  border:4px solid #ffb6d5;
+  width:80%;
+  max-width:320px;
+  transform:scale(0.6);
+  transition:transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+#thanks.show .thanks-card{
+  transform:scale(1);
+}
+.thanks-title{font-size:40px;font-weight:900;color:#ff3385;text-shadow:2px 2px 0px #ffe6f2;animation:bounce 0.6s infinite alternate}
+.thanks-sub{font-size:20px;color:#8015ff;margin-top:15px;font-weight:bold}
+@keyframes popUp{0%{opacity:0;transform:scale(0.5)}100%{opacity:1;transform:scale(1)}}
+@keyframes bounce{to{transform:translateY(-12px)}}
 
-    /* 中间文字缩小 */
-    .fan-text {
-      font-size: 20px;
-      padding: 0 10px;
-    }
-    .fan-code {
-      font-size: 16px;
-    }
-
-    /* 底部文字按钮 */
-    .question {
-      font-size: 24px;
-    }
-    .btn-group {
-      gap: 25px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .btn {
-      padding: 10px 22px;
-      font-size: 18px;
-    }
-
-    /* 弹窗文字缩小 */
-    .thank-you {
-      font-size: 42px;
-      padding: 0 10px;
-      text-align: center;
-    }
-  }
-
-  /* 超小屏手机（480px以下） */
-  @media screen and (max-width: 480px) {
-    .content-box {
-      width: 98%;
-    }
-    .nunchaku {
-      width: 55px;
-      height: 150px;
-    }
-    .chain {
-      width: 5px;
-      height: 48px;
-      left: 24px;
-      top: 55px;
-      background: radial-gradient(circle, #ddd 1.8px, transparent 1.8px) 0 0 / 5px 5px, linear-gradient(#aaa, #666);
-    }
-    .shovel {
-      width: 65px;
-      height: 130px;
-    }
-    .circle-text-wrap {
-      width: 130px;
-      height: 130px;
-    }
-    .center-emoji {
-      font-size: 38px;
-    }
-    .rotate-text {
-      font-size: 22px;
-    }
-    .fan-text {
-      font-size: 16px;
-    }
-    .question {
-      font-size: 20px;
-    }
-    .btn {
-      padding: 8px 18px;
-      font-size: 16px;
-    }
-  }
+/* 五角星雨 */
+.star{position:fixed;color:#ff66b2;pointer-events:none;z-index:1;filter:drop-shadow(0 0 5px rgba(255,102,178,0.5));animation:fall linear forwards,starRotate linear infinite,starGlow 1s infinite alternate}
+@keyframes fall{to{transform:translateY(105vh)}}
+@keyframes starRotate{100%{rotate:360deg}}
+@keyframes starGlow{0%{opacity:0.4}100%{opacity:1}}
 </style>
 </head>
 <body>
 
-  <div class="top-section">
-    <div class="content-box">
-      <!-- 双截棍 -->
-      <div class="nunchaku">
-        <div class="stick top"></div>
-        <div class="chain"></div>
-        <div class="stick bottom"></div>
-      </div>
-
-      <!-- 中间旋转文字 -->
-      <div class="circle-text-wrap">
-        <div class="center-emoji">😈</div>
-        <div class="rotate-ring">
-          <div class="rotate-text text-1">我</div>
-          <div class="rotate-text text-2">是</div>
-          <div class="rotate-text text-3">小</div>
-          <div class="rotate-text text-4">锹</div>
-        </div>
-      </div>
-
-      <!-- 可爱铲子 -->
-      <div class="shovel">
-        <div class="shovel-handle"></div>
-        <div class="shovel-head">
-          <div class="shovel-eyes">•‿•</div>
-        </div>
-      </div>
-    </div>
+<div id="top">
+  <div id="butterfly-stage">
+    <div id="left-wing" class="wing-container"></div>
+    <div id="right-wing" class="wing-container"></div>
+    <div id="sparkle-body" style="position:absolute; inset:0; pointer-events:none; z-index:3;"></div>
   </div>
+</div>
 
-  <div class="middle-section">
-    <div class="fan-text">朱苏狠狠做，天天做，夜夜做。</div>
-    <div class="fan-code">zzxcdsxhjl</div>
+<div id="mid">
+  <div id="text">
+    我从古至今，古今中外，古往今来，<br>
+    亘古至今，自始至终，普天之下，<br>
+    五湖四海，寰宇八方，通览古今<br>
+    只喜欢 👑 TOP 👑！！！！！
   </div>
+</div>
 
-  <div class="bottom-section">
-    <div class="question">你喜欢我嘛</div>
-    <div class="btn-group">
-      <button class="btn" onclick="likeYes()">喜欢</button>
-      <button class="btn" onclick="likeNo()">不喜欢</button>
-    </div>
+<div id="bot">
+  <div style="font-size:18px; font-weight:900; color:#533d73; text-shadow:0 0 6px #fff; letter-spacing:1px;">你喜欢我嘛 🥺</div>
+  <div class="btn-wrap">
+    <button id="like" class="btn">❤ 喜欢</button>
+    <button id="no" class="btn">不喜欢</button>
   </div>
+</div>
 
-  <div class="thank-you" id="thankYou">谢谢你！💖</div>
+<!-- 提示弹窗 -->
+<div id="tip-modal">
+  <div class="tip-content">去点喜欢！</div>
+</div>
+
+<div id="thanks">
+  <div class="thanks-card">
+    <div class="thanks-title">谢谢你！💖✨</div>
+    <div class="thanks-sub">最喜欢你啦！(づ￣³￣)づ</div>
+  </div>
+</div>
 
 <script>
-  function likeNo() {
-    alert("我管你喜不喜欢😈");
+const stage = document.getElementById("butterfly-stage");
+const leftWing = document.getElementById("left-wing");
+const rightWing = document.getElementById("right-wing");
+const sparkleBody = document.getElementById("sparkle-body");
+
+function createButterfly() {
+  const stageW = stage.clientWidth;
+  const stageH = stage.clientHeight;
+  const centerX = stageW / 2;
+  const centerY = stageH / 2;
+
+  const scaleFactor = Math.min(stageW / 450, stageH / 420) * 0.95;
+
+  // 大幅减少翅膀粒子，降低渲染压力 1100 → 450
+  const wingParticles = 450; 
+  for (let i = 0; i < wingParticles; i++) {
+    let t = (i / wingParticles) * Math.PI * 2;
+    let r = 0.1 + Math.random() * 0.9; 
+    
+    let sinT = Math.sin(t);
+    let cosT = Math.cos(t);
+    
+    let factor = (Math.exp(cosT) - 2.3 * Math.cos(4 * t) + Math.pow(sinT, 5)) * r;
+    
+    let x = sinT * factor * 46 * scaleFactor; 
+    let y = cosT * factor * 42 * scaleFactor;
+    
+    if (x < -1) continue; 
+
+    let dist = Math.sqrt(x*x + y*y);
+    if(dist > (65 * scaleFactor) && dist < (80 * scaleFactor) && Math.random() > 0.6) continue; 
+
+    let finalX = centerX - (x + 12 * scaleFactor);
+    let finalY = centerY + (y - 15 * scaleFactor);
+
+    let wingBg = "radial-gradient(circle, #ffffff 15%, #f2f7ff 50%, #e3f2fd 85%, transparent 100%)";
+    let glowColor = "#ffffff";
+    
+    if (dist > (75 * scaleFactor)) {
+        wingBg = "radial-gradient(circle, #ffffff 30%, #ffebf3 65%, #d1f7ff 90%, transparent 100%)";
+        glowColor = "#e6f7ff";
+    }
+
+    let pLeft = document.createElement("div");
+    pLeft.className = "p";
+    pLeft.style.width = pLeft.style.height = (1.2 + Math.random() * 2) + "px";
+    pLeft.style.left = finalX + "px";
+    pLeft.style.top = finalY + "px";
+    pLeft.style.background = wingBg;
+    pLeft.style.setProperty('--glow', glowColor);
+    pLeft.style.animationDelay = Math.random() * 1.5 + "s";
+    leftWing.appendChild(pLeft);
+
+    let pRight = document.createElement("div");
+    pRight.className = "p";
+    pRight.style.width = pRight.style.height = pLeft.style.width;
+    pRight.style.left = (centerX - finalX) + "px"; 
+    pRight.style.top = finalY + "px";
+    pRight.style.background = wingBg;
+    pRight.style.setProperty('--glow', glowColor);
+    pRight.style.animationDelay = pLeft.style.animationDelay;
+    rightWing.appendChild(pRight);
   }
 
-  function likeYes() {
-    const el = document.getElementById("thankYou");
-    el.classList.add("show");
-    setTimeout(() => {
-      el.classList.remove("show");
-    }, 3000);
+  for (let side = -1; side <= 1; side += 2) { 
+    for (let j = 0; j < 30; j++) {
+      let p = document.createElement("div");
+      p.className = "p";
+      p.style.width = p.style.height = "1.5px";
+      
+      let ratio = j / 30;
+      let angle = -Math.PI / 2 + (side * 0.45 * ratio) * (1 - ratio * 0.15);
+      let length = (20 + ratio * 50) * scaleFactor; 
+      
+      let bx = centerX + Math.cos(angle) * length;
+      let by = centerY - (40 * scaleFactor) + Math.sin(angle) * length;
+
+      if (j === 29) {
+        p.style.width = p.style.height = "4px";
+        p.style.background = "radial-gradient(circle, #ffffff, #fff3b3)";
+        p.style.setProperty('--glow', '#fff');
+      } else {
+        p.style.background = "radial-gradient(circle, #ffffff 50%, #e0f2fe 90%)";
+        p.style.setProperty('--glow', '#fff');
+      }
+      p.style.left = bx + "px";
+      p.style.top = by + "px";
+      p.style.animationDelay = (j * 0.03) + "s";
+      sparkleBody.appendChild(p);
+    }
   }
+
+  for (let k = 0; k < 80; k++) {
+    let p = document.createElement("div");
+    p.className = "p";
+    let sw = (1.5 + Math.sin((k / 80) * Math.PI) * 2.5) * scaleFactor;
+    p.style.width = p.style.height = sw + "px";
+    
+    let bx = centerX + (Math.random() - 0.5) * (sw * 0.3);
+    let by = centerY - (40 * scaleFactor) + (k * 1.5 * scaleFactor);
+
+    p.style.background = "radial-gradient(circle, #ffffff 40%, #f0f4ff 90%)";
+    p.style.setProperty('--glow', '#fff');
+    p.style.left = bx + "px";
+    p.style.top = by + "px";
+    p.style.animationDelay = Math.random() * 1.2 + "s";
+    sparkleBody.appendChild(p);
+  }
+}
+
+window.onload = () => {
+  createButterfly();
+  initChars();
+};
+
+const charsData = [["我","#ffe666"], ["是","#5eff8b"], ["福","#ff9955"], ["来","#66ccff"], ["呀","#ff6688"]];
+const charElements = [];
+// 缓存蝴蝶中心坐标，不用每帧getBoundingClientRect
+let cacheCenterX = 0, cacheCenterY = 0;
+
+function initChars() {
+  charsData.forEach((c) => {
+    let d = document.createElement("div");
+    d.className = "char";
+    d.textContent = c[0];
+    d.style.color = c[1];
+    d.style.textShadow = `0 0 6px #fff, 0 0 15px ${c[1]}, 0 0 25px rgba(255,255,255,0.9)`;
+    document.body.appendChild(d);
+    charElements.push(d);
+  });
+  // 初始化缓存坐标
+  updateStageCenter();
+}
+// 更新蝴蝶中心坐标缓存
+function updateStageCenter(){
+  const stageRect = stage.getBoundingClientRect();
+  cacheCenterX = stageRect.left + stageRect.width / 2;
+  cacheCenterY = stageRect.top + stageRect.height / 2;
+}
+
+let currentAngle = 0;
+// 减少环绕文字刷新频率，50ms一帧，降低计算
+setInterval(() => {
+  currentAngle += 0.012; 
+  let targetRadius = (window.innerWidth * 0.6) / 2;
+  charElements.forEach((el, i) => {
+    let angle = currentAngle + (i * Math.PI * 2) / 5;
+    el.style.left = `${cacheCenterX + Math.cos(angle) * targetRadius}px`;
+    el.style.top = `${cacheCenterY + Math.sin(angle) * targetRadius}px`;
+  });
+}, 50);
+// 窗口大小变化更新缓存
+window.addEventListener('resize', updateStageCenter);
+
+// 星星控制：限制最大数量，防止DOM过多卡顿
+let starCount = 0;
+const MAX_STAR = 12;
+function spawnStar() {
+  if(starCount >= MAX_STAR) return;
+  starCount++;
+  let s = document.createElement("div");
+  s.className = "star";
+  s.textContent = Math.random() > 0.5 ? "★" : "☆";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.top = "-5vh";
+  let size = 14 + Math.random() * 18;
+  s.style.fontSize = size + "px";
+  let duration = 5 + Math.random() * 4;
+  s.style.animationName = "fall, starRotate, starGlow";
+  s.style.animationDuration = `${duration}s, ${3 + Math.random() * 3}s, ${0.8 + Math.random()}s`;
+  document.body.appendChild(s);
+  setTimeout(() => {
+    s.remove();
+    starCount--;
+  }, duration * 1000);
+}
+setInterval(spawnStar, 260);
+
+// 5. 互动逻辑 改用class控制弹窗，无卡顿
+let likeBtn = document.getElementById("like");
+let noBtn = document.getElementById("no");
+let tipModal = document.getElementById("tip-modal");
+let thanksModal = document.getElementById("thanks");
+let tipTimer = null;
+
+// 点击不喜欢弹出提示
+noBtn.onclick = () => {
+  tipModal.classList.add("show");
+  if(tipTimer) clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => {
+    tipModal.classList.remove("show");
+  }, 2000);
+};
+
+likeBtn.onclick = () => {
+  thanksModal.classList.add("show");
+};
 </script>
-
 </body>
 </html>
